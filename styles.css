@@ -1,0 +1,324 @@
+/* =========================================================
+   FIFA World Cup 2026 — cinematic scroll build
+   Accent lock: gold (#e9c777). Theme lock: dark. Radius: 2px.
+   ========================================================= */
+
+:root {
+  --bg:        #0a0b0d;
+  --bg-2:      #101216;
+  --ink:       #f4f1ea;
+  --ink-dim:   #9a978f;
+  --ink-faint: #6b6962;
+  --gold:      #e9c777;
+  --gold-deep: #b8902f;
+  --line:      rgba(244, 241, 234, 0.10);
+  --radius:    2px;
+  --maxw:      1320px;
+  --ease:      cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Archivo", system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip; /* clip (not hidden) so position:sticky stage keeps pinning */
+}
+
+.wrap { width: min(92%, var(--maxw)); margin-inline: auto; }
+
+/* ---------- type primitives ---------- */
+.display {
+  font-family: "Archivo Expanded", "Archivo", sans-serif;
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  font-size: clamp(2.6rem, 7vw, 6rem);
+}
+.display--xl { font-size: clamp(3rem, 9vw, 8rem); }
+.display--final { font-size: clamp(2.4rem, 6vw, 5rem); }
+.gold { color: var(--gold); }
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.4rem;
+}
+.eyebrow--center { text-align: center; }
+
+.section-title {
+  font-family: "Archivo Expanded", "Archivo", sans-serif;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 4vw, 3.4rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  max-width: 18ch;
+}
+.section-title--center { margin-inline: auto; text-align: center; max-width: 22ch; }
+
+/* =========================================================
+   LOADER
+   ========================================================= */
+.loader {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--bg);
+  display: grid; place-items: center;
+  transition: opacity 0.7s var(--ease), visibility 0.7s;
+}
+.loader.is-done { opacity: 0; visibility: hidden; }
+.loader__inner { width: min(80%, 320px); text-align: center; }
+.loader__label {
+  display: block; font-size: 0.72rem; letter-spacing: 0.28em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 1.2rem;
+}
+.loader__bar {
+  height: 2px; background: var(--line); border-radius: 999px; overflow: hidden;
+}
+.loader__bar span {
+  display: block; height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold));
+  transition: width 0.2s linear;
+}
+.loader__pct {
+  display: block; margin-top: 1rem; font-size: 0.8rem;
+  font-variant-numeric: tabular-nums; color: var(--ink-dim);
+}
+
+/* =========================================================
+   NAV
+   ========================================================= */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+  height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding-inline: clamp(1rem, 4vw, 2.4rem);
+  transition: background 0.4s var(--ease), border-color 0.4s var(--ease);
+  border-bottom: 1px solid transparent;
+}
+.nav.is-stuck {
+  background: rgba(10, 11, 13, 0.72);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom-color: var(--line);
+}
+.nav__brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; color: var(--ink); }
+.nav__mark {
+  font-family: "Archivo Expanded", sans-serif; font-weight: 900; font-size: 1.4rem;
+  color: var(--gold); letter-spacing: -0.04em;
+}
+.nav__word { font-weight: 600; font-size: 0.86rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.nav__links { display: flex; gap: 2rem; }
+.nav__links a {
+  color: var(--ink-dim); text-decoration: none; font-size: 0.84rem;
+  letter-spacing: 0.04em; transition: color 0.25s;
+}
+.nav__links a:hover { color: var(--ink); }
+.nav__cta {
+  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.04em;
+  text-decoration: none; color: var(--bg);
+  background: var(--gold); padding: 0.6rem 1.2rem; border-radius: var(--radius);
+  transition: transform 0.2s var(--ease), background 0.25s;
+}
+.nav__cta:hover { background: #f3d589; }
+.nav__cta:active { transform: scale(0.97); }
+@media (max-width: 720px) {
+  .nav__links { display: none; }
+  .nav { height: 60px; }
+}
+
+/* =========================================================
+   SCROLL SEQUENCE
+   ========================================================= */
+.sequence { position: relative; height: 560vh; }
+.stage {
+  position: sticky; top: 0;
+  height: 100dvh; width: 100%;
+  overflow: hidden;
+  display: grid; place-items: center;
+}
+#frameCanvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  display: block;
+}
+.stage__vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 38%, transparent 40%, rgba(10,11,13,0.55) 100%),
+    linear-gradient(180deg, rgba(10,11,13,0.6) 0%, transparent 22%, transparent 60%, rgba(10,11,13,0.9) 100%);
+}
+
+/* moments — overlaid text, opacity driven by JS */
+.moment {
+  position: absolute; z-index: 2;
+  width: min(92%, var(--maxw));
+  opacity: 0;
+  will-change: opacity, transform;
+  pointer-events: none;
+}
+.moment--1 { left: clamp(1rem, 6vw, 5rem); bottom: 12vh; text-align: left; }
+.moment--2 { left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; }
+.moment--3 { right: clamp(1rem, 6vw, 5rem); bottom: 12vh; text-align: right; }
+.moment__sub {
+  margin-top: 1.4rem; max-width: 34ch; color: var(--ink-dim);
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+}
+.moment--1 .eyebrow { margin-bottom: 1rem; }
+@media (max-width: 720px) {
+  .moment--1, .moment--3 { left: 1.2rem; right: 1.2rem; text-align: left; bottom: 10vh; }
+  .moment__sub { max-width: none; }
+}
+
+/* =========================================================
+   FORMAT / STATS
+   ========================================================= */
+.format { padding: clamp(6rem, 14vh, 12rem) 0; background: var(--bg); }
+.format .section-title { margin-bottom: clamp(3rem, 7vh, 5rem); }
+.stats {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--line);
+}
+.stat {
+  padding: 2.6rem 1.6rem 0 0;
+  border-right: 1px solid var(--line);
+}
+.stat:last-child { border-right: none; }
+.stat__num {
+  display: block;
+  font-family: "Archivo Expanded", sans-serif; font-weight: 900;
+  font-size: clamp(3rem, 6vw, 5.4rem); line-height: 1;
+  letter-spacing: -0.03em; color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.stat__label {
+  display: block; margin: 1rem 0 0.8rem;
+  font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink);
+}
+.stat__note { font-size: 0.92rem; color: var(--ink-dim); max-width: 26ch; }
+@media (max-width: 860px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(2) { border-right: none; }
+  .stat { padding-right: 1rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
+  .stat:nth-child(3), .stat:nth-child(4) { border-bottom: none; }
+}
+@media (max-width: 480px) {
+  .stats { grid-template-columns: 1fr; }
+  .stat { border-right: none; }
+}
+
+/* =========================================================
+   HOSTS
+   ========================================================= */
+.hosts { padding: clamp(6rem, 14vh, 12rem) 0; background: var(--bg-2); }
+.hosts .section-title { margin-bottom: clamp(3rem, 7vh, 5rem); }
+.hosts__grid {
+  display: grid; gap: 1px; background: var(--line);
+  grid-template-columns: 1fr 1.4fr 1fr;
+  border: 1px solid var(--line);
+}
+.host { background: var(--bg-2); padding: clamp(2rem, 4vw, 3rem); }
+.host--feature { background: #14171c; }
+.host__code {
+  display: inline-block; line-height: 1;
+  font-family: "Archivo Expanded", sans-serif; font-weight: 800;
+  font-size: 1.1rem; letter-spacing: 0.18em;
+  color: var(--gold);
+  padding: 0.5rem 0.7rem; border: 1px solid rgba(233, 199, 119, 0.35);
+  border-radius: var(--radius);
+}
+.host__name {
+  font-family: "Archivo Expanded", sans-serif; font-weight: 800;
+  font-size: clamp(1.6rem, 2.6vw, 2.4rem); margin: 1.2rem 0 0.6rem;
+  letter-spacing: -0.02em;
+}
+.host__cities {
+  font-size: 0.86rem; color: var(--gold); letter-spacing: 0.02em;
+  margin-bottom: 1.2rem; line-height: 1.7;
+}
+.host__body { font-size: 0.96rem; color: var(--ink-dim); }
+@media (max-width: 860px) {
+  .hosts__grid { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   THE FINAL
+   ========================================================= */
+.final {
+  padding: clamp(6rem, 16vh, 13rem) 0;
+  background:
+    radial-gradient(80% 60% at 80% 0%, rgba(233,199,119,0.10), transparent 60%),
+    var(--bg);
+}
+.final__wrap {
+  display: grid; grid-template-columns: 1.3fr 0.9fr; gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: end;
+}
+.final__body {
+  margin: 1.8rem 0 2.4rem; max-width: 44ch; color: var(--ink-dim);
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--gold); color: var(--bg);
+  font-weight: 700; font-size: 0.92rem; letter-spacing: 0.02em;
+  padding: 0.95rem 1.7rem; border-radius: var(--radius); text-decoration: none;
+  transition: transform 0.2s var(--ease), background 0.25s;
+}
+.btn:hover { background: #f3d589; }
+.btn:active { transform: scale(0.97); }
+.final__meta { border-top: 1px solid var(--line); }
+.meta-row {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  padding: 1.1rem 0; border-bottom: 1px solid var(--line);
+}
+.meta-row span { color: var(--ink-faint); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.meta-row strong { font-weight: 600; font-size: 0.98rem; text-align: right; }
+@media (max-width: 860px) {
+  .final__wrap { grid-template-columns: 1fr; }
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.foot { padding: 4rem 0; background: var(--bg); border-top: 1px solid var(--line); }
+.foot__wrap { display: flex; align-items: center; gap: 1.6rem; }
+.foot__mark {
+  font-family: "Archivo Expanded", sans-serif; font-weight: 900; font-size: 2.4rem;
+  color: var(--gold); letter-spacing: -0.04em;
+}
+.foot__note { font-size: 0.82rem; color: var(--ink-faint); max-width: 60ch; }
+
+/* =========================================================
+   REVEAL (IntersectionObserver)
+   ========================================================= */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+.reveal.is-in { opacity: 1; transform: none; }
+.stat.reveal:nth-child(2) { transition-delay: 0.08s; }
+.stat.reveal:nth-child(3) { transition-delay: 0.16s; }
+.stat.reveal:nth-child(4) { transition-delay: 0.24s; }
+.host.reveal:nth-child(2) { transition-delay: 0.1s; }
+.host.reveal:nth-child(3) { transition-delay: 0.2s; }
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sequence { height: auto; }
+  .stage { position: relative; height: 100dvh; }
+  .moment { position: absolute; opacity: 1 !important; }
+  .moment--2 { opacity: 0 !important; }
+  .moment--3 { opacity: 0 !important; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}

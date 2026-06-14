@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FIFA World Cup 2026 — United</title>
+  <meta name="description" content="48 nations. 16 cities. 3 host countries. The 23rd FIFA World Cup, played across Canada, Mexico and the United States." />
+  <meta property="og:title" content="FIFA World Cup 2026 — United" />
+  <meta property="og:description" content="48 nations. One trophy. The world's game, across three nations." />
+  <meta property="og:image" content="frames/frame_0001.webp" />
+  <link rel="icon" type="image/webp" href="frames/frame_0001.webp" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Archivo (variable, expanded display weights) — self-host for production; CDN here for a portable static deliverable -->
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&family=Archivo+Expanded:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ===== LOADER ===== -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__inner">
+      <span class="loader__label">FIFA World Cup 2026</span>
+      <div class="loader__bar"><span id="loaderFill"></span></div>
+      <span class="loader__pct" id="loaderPct">0%</span>
+    </div>
+  </div>
+
+  <!-- ===== NAV ===== -->
+  <header class="nav" id="nav">
+    <a class="nav__brand" href="#top">
+      <span class="nav__mark">26</span>
+      <span class="nav__word">World Cup</span>
+    </a>
+    <nav class="nav__links">
+      <a href="#format">Format</a>
+      <a href="#hosts">Hosts</a>
+      <a href="#final">The Final</a>
+    </nav>
+    <a class="nav__cta" href="#tickets">Get tickets</a>
+  </header>
+
+  <main id="top">
+
+    <!-- ===== SCROLL-DRIVEN TROPHY SEQUENCE ===== -->
+    <section class="sequence" id="sequence" aria-label="World Cup trophy">
+      <div class="stage">
+        <canvas id="frameCanvas"></canvas>
+        <div class="stage__vignette" aria-hidden="true"></div>
+
+        <!-- Moment 1 -->
+        <div class="moment moment--1" data-moment="1">
+          <p class="eyebrow">The 23rd FIFA World Cup</p>
+          <h1 class="display">The world<br/>arrives</h1>
+          <p class="moment__sub">One trophy. Three nations. A summer the game has never seen before.</p>
+        </div>
+
+        <!-- Moment 2 -->
+        <div class="moment moment--2" data-moment="2">
+          <h2 class="display display--xl">48 nations.<br/><span class="gold">One trophy.</span></h2>
+        </div>
+
+        <!-- Moment 3 -->
+        <div class="moment moment--3" data-moment="3">
+          <p class="eyebrow">Canada · Mexico · United States</p>
+          <h2 class="display">Played across<br/>a continent</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FORMAT / BY THE NUMBERS ===== -->
+    <section class="format" id="format">
+      <div class="wrap">
+        <h2 class="section-title">The biggest edition ever staged</h2>
+        <div class="stats">
+          <div class="stat reveal">
+            <span class="stat__num" data-count="48">48</span>
+            <span class="stat__label">National teams</span>
+            <p class="stat__note">Expanded from 32, the largest field in World Cup history.</p>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__num" data-count="104">104</span>
+            <span class="stat__label">Matches</span>
+            <p class="stat__note">Twelve groups of four feed a 32-team knockout round.</p>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__num" data-count="16">16</span>
+            <span class="stat__label">Host cities</span>
+            <p class="stat__note">From Vancouver to Mexico City, three time zones in play.</p>
+          </div>
+          <div class="stat reveal">
+            <span class="stat__num" data-count="3">3</span>
+            <span class="stat__label">Host nations</span>
+            <p class="stat__note">The first World Cup co-hosted by three countries.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HOSTS ===== -->
+    <section class="hosts" id="hosts">
+      <div class="wrap">
+        <p class="eyebrow eyebrow--center">United 2026</p>
+        <h2 class="section-title section-title--center">Three nations, one tournament</h2>
+
+        <div class="hosts__grid">
+          <article class="host reveal">
+            <span class="host__code" aria-hidden="true">CAN</span>
+            <h3 class="host__name">Canada</h3>
+            <p class="host__cities">Toronto · Vancouver</p>
+            <p class="host__body">Canada's first time hosting men's World Cup football, opening the northern stage of the tournament.</p>
+          </article>
+          <article class="host host--feature reveal">
+            <span class="host__code" aria-hidden="true">USA</span>
+            <h3 class="host__name">United States</h3>
+            <p class="host__cities">Atlanta · Boston · Dallas · Houston · Kansas City · Los Angeles · Miami · New York New Jersey · Philadelphia · San Francisco Bay · Seattle</p>
+            <p class="host__body">Eleven cities carry the bulk of the schedule, including both semi-finals and the final itself.</p>
+          </article>
+          <article class="host reveal">
+            <span class="host__code" aria-hidden="true">MEX</span>
+            <h3 class="host__name">Mexico</h3>
+            <p class="host__cities">Guadalajara · Mexico City · Monterrey</p>
+            <p class="host__body">Mexico City's Estadio Azteca becomes the first venue to host matches at three different World Cups.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== THE FINAL ===== -->
+    <section class="final" id="final">
+      <div class="wrap final__wrap">
+        <div class="final__copy">
+          <p class="eyebrow">The last match</p>
+          <h2 class="display display--final">It ends at<br/><span class="gold">MetLife Stadium</span></h2>
+          <p class="final__body">The 2026 final is set for 19 July in East Rutherford, New Jersey. One of these forty-eight nations lifts the trophy. The rest spend four years chasing it back.</p>
+          <a class="btn" id="tickets" href="https://www.fifa.com/fifaplus/en/tournaments/mens/worldcup/canadamexicousa2026" target="_blank" rel="noopener">
+            Match schedule &amp; tickets
+          </a>
+        </div>
+        <div class="final__meta">
+          <div class="meta-row"><span>Opening match</span><strong>11 Jun · Estadio Azteca</strong></div>
+          <div class="meta-row"><span>Final</span><strong>19 Jul · MetLife Stadium</strong></div>
+          <div class="meta-row"><span>Defending champions</span><strong>Argentina</strong></div>
+          <div class="meta-row"><span>Format</span><strong>Group stage to final</strong></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__wrap">
+      <span class="foot__mark">26</span>
+      <p class="foot__note">An unofficial tribute build. Trophy sequence rendered from a single source clip, one frame per scroll. FIFA World Cup is a trademark of FIFA.</p>
+    </div>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+</html>
